@@ -1,0 +1,67 @@
+<!doctype html>
+<!--
+  wishlist.html — Oma & Sons Storefront · My Wishlist
+  ======================================================
+  Requires authentication — redirects to /login if not logged in.
+  Fetches saved products from GET /api/accounts/wishlist/.
+  Renders them as shop-variant product cards with Add to Cart.
+  Script: js/wishlist.js
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="assets/oma-favicon.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <title>My Wishlist — Omawhiyte &amp; Sons</title>
+</head>
+<body>
+
+  <div id="site-header"></div>
+  <div id="compact-header"></div>
+
+  <main>
+    <div class="shop-page page-wrap">
+
+      <!-- Breadcrumb (desktop) -->
+      <nav class="breadcrumb desktop-only" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>›</span>
+        <span>My Wishlist</span>
+      </nav>
+
+      <!-- Page heading -->
+      <div class="shop-title-row">
+        <div>
+          <h1>My Wishlist</h1>
+          <p>Saved pieces you can return to whenever you are ready.</p>
+        </div>
+      </div>
+
+      <div class="shop-rule"></div>
+
+      <!-- State messages -->
+      <p class="inline-state" id="wishlist-state">Loading your wishlist…</p>
+
+      <!-- Empty state -->
+      <section class="empty-cart" id="wishlist-empty" style="display:none">
+        <h2>Your wishlist is empty</h2>
+        <p>Save products with the heart icon to find them here.</p>
+        <a href="shop.html" class="primary-button">Browse Products</a>
+      </section>
+
+      <!-- Product grid -->
+      <section class="shop-grid" id="wishlist-grid" aria-label="Saved products"
+               style="display:none"></section>
+
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/wishlist.js"></script>
+</body>
+</html>

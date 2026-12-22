@@ -1,0 +1,70 @@
+<!doctype html>
+<!--
+  login.html — Oma & Sons Storefront · Sign In
+  ==============================================
+  Authenticates against the Django backend.
+  On success redirects to index.html or back to a saved product.
+  Script: js/login.js
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="assets/oma-favicon.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <title>Sign In — Omawhiyte &amp; Sons</title>
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card">
+      <a href="index.html" class="auth-logo" aria-label="Home">
+        <img src="assets/oma-and-sons-logo_45cb3b46.png" alt="Omawhiyte & Sons" />
+      </a>
+      <h1 class="desktop-only">Sign in to your account</h1>
+      <h1 class="mobile-only">Welcome Back</h1>
+      <p class="mobile-only">Sign in to your account</p>
+
+      <label class="form-field">
+        <span>Email Address</span>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" />
+      </label>
+
+      <label class="form-field password-field">
+        <span>
+          Password
+          <button type="button" id="forgot-btn">Forgot password?</button>
+        </span>
+        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+        <button class="password-toggle" type="button" id="toggle-pw" aria-label="Show password">
+          <!-- Eye icon — toggled by js/login.js -->
+          <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </label>
+
+      <label class="simple-check">
+        <input type="checkbox" id="remember" checked />
+        Remember me
+      </label>
+
+      <p class="form-error" id="login-error" style="display:none"></p>
+
+      <button class="primary-button" id="login-btn" type="button">Log In</button>
+
+      <div class="or-divider"><span></span>OR<span></span></div>
+
+      <p class="auth-switch">
+        Don't have an account?
+        <a href="signup.html" id="signup-link">Sign Up</a>
+      </p>
+    </section>
+  </main>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

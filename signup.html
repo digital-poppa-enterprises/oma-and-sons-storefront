@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  signup.html — Oma & Sons Storefront · Create Account
+  =======================================================
+  Registers a new account against the Django backend.
+  On success redirects to login.html?registered=1
+  Script: js/signup.js
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="assets/oma-favicon.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <title>Create Account — Omawhiyte &amp; Sons</title>
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card signup-card">
+      <a href="index.html" class="auth-logo" aria-label="Home">
+        <img src="assets/oma-and-sons-logo_45cb3b46.png" alt="Omawhiyte & Sons" />
+      </a>
+      <h1>Create Account</h1>
+      <p class="auth-lede desktop-only">Create your account to start shopping.</p>
+      <p class="auth-lede mobile-only">Join Omawhiyte &amp; Sons for a seamless shopping experience.</p>
+
+      <!-- First name / last name on the same row -->
+      <div class="address-grid">
+        <label class="form-field">
+          <span>First Name</span>
+          <input id="first-name" type="text" autocomplete="given-name" placeholder="Ada"/>
+        </label>
+        <label class="form-field">
+          <span>Last Name</span>
+          <input id="last-name" type="text" autocomplete="family-name" placeholder="Okonkwo"/>
+        </label>
+      </div>
+
+      <label class="form-field">
+        <span>Email Address</span>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com"/>
+      </label>
+
+      <label class="form-field">
+        <span>Phone Number</span>
+        <input id="phone" type="tel" autocomplete="tel" placeholder="+234…"/>
+      </label>
+
+      <label class="form-field password-field">
+        <span>Password</span>
+        <input id="password" type="password" autocomplete="new-password" placeholder="••••••••"/>
+        <button class="password-toggle" type="button" id="toggle-pw" aria-label="Show password">
+          <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </label>
+      <p class="password-help">Must be at least 6 characters.</p>
+
+      <label class="simple-check">
+        <input type="checkbox" id="agree-terms"/>
+        I agree to the Terms of Service and Privacy Policy
+      </label>
+
+      <p class="form-error" id="signup-error" style="display:none"></p>
+
+      <button class="primary-button" id="signup-btn" type="button" disabled>
+        Create Account →
+      </button>
+
+      <p class="auth-switch">
+        Already have an account?
+        <a href="login.html" id="login-link">Log in</a>
+      </p>
+    </section>
+  </main>
+  <script type="module" src="js/signup.js"></script>
+</body>
+</html>

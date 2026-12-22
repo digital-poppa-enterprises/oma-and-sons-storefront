@@ -1,0 +1,177 @@
+<!doctype html>
+<!--
+  shop.html — Oma & Sons Storefront · Shop / Browse
+  ===================================================
+  Features:
+    - URL param ?category= pre-selects the category filter
+    - Live search (debounced 180 ms) + category + price filter
+    - Sort: Featured | Price low-high | Price high-low
+    - Load More button (shows 4 more each time)
+    - Mobile bottom-sheet filter panel
+  Script: js/shop.js
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Browse all products at Omawhiyte & Sons — shoes, clothes, bags, kitchen appliances."/>
+  <link rel="icon" href="assets/oma-favicon.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <title>Shop — Omawhiyte &amp; Sons</title>
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main>
+    <!-- Compact mobile header with back-arrow and cart icon
+         rendered by js/shop.js via renderCompactHeader() -->
+    <div id="compact-header"></div>
+
+    <div class="shop-page page-wrap">
+
+      <!-- Breadcrumb (desktop only) -->
+      <nav class="breadcrumb desktop-only" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>›</span>
+        <span>Shop</span>
+        <span id="breadcrumb-category"></span>
+      </nav>
+
+      <!-- Search bar -->
+      <div class="shop-search">
+        <input id="search-input"
+               type="search"
+               placeholder="Search products..."
+               aria-label="Search products"/>
+        <span aria-hidden="true">⌕</span>
+      </div>
+
+      <!-- Title row -->
+      <div class="shop-title-row">
+        <div>
+          <h1 id="shop-heading">Premium Thrift Finds</h1>
+          <p>Curated, high-quality selections for everyday elegance. Sustainable fashion without compromising on style.</p>
+        </div>
+        <!-- Desktop sort control -->
+        <div class="desktop-only">
+          <label class="sort-select" for="sort-desktop">
+            <span>Sort by:</span>
+            <select id="sort-desktop">
+              <option value="featured">Featured</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+            </select>
+            <!-- Chevron icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </label>
+        </div>
+      </div>
+
+      <!-- Mobile filter / sort controls bar -->
+      <div class="mobile-shop-controls mobile-only">
+        <span id="product-count">0 Products</span>
+        <button id="mobile-filter-btn">
+          <!-- Sliders icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.7" width="14" height="14"
+               stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          Filter &amp; Sort
+        </button>
+      </div>
+
+      <div class="shop-rule"></div>
+
+      <!-- Two-column layout: filter rail | product grid -->
+      <div class="shop-layout">
+
+        <!-- Desktop filter rail -->
+        <aside class="desktop-only" id="filter-rail">
+          <h3>Categories</h3>
+          <div id="desktop-category-filters"></div>
+          <h3>Price Range</h3>
+          <div class="price-inputs">
+            <input id="min-price" placeholder="Min ₦" inputmode="numeric" aria-label="Minimum price"/>
+            <span>–</span>
+            <input id="max-price" placeholder="Max ₦" inputmode="numeric" aria-label="Maximum price"/>
+          </div>
+          <button class="apply-filter" id="apply-filter-desktop">Apply</button>
+        </aside>
+
+        <!-- Product grid -->
+        <section class="shop-grid" id="product-grid" aria-live="polite" aria-label="Products">
+          <p class="inline-state" id="grid-state">Loading products…</p>
+        </section>
+
+      </div><!-- /shop-layout -->
+
+      <!-- Load More -->
+      <button class="load-more" id="load-more-btn" style="display:none">
+        Load More
+        <span class="desktop-only">Products</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" width="15" height="15"
+             stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+
+    </div><!-- /shop-page -->
+
+    <!-- =====================================================
+         MOBILE FILTER BOTTOM SHEET
+         Shown when #mobile-filter-btn is clicked.
+         Rendered dynamically by js/shop.js.
+    ===================================================== -->
+    <div id="filter-sheet-layer" class="filter-sheet-layer mobile-only" style="display:none">
+      <aside class="filter-sheet" id="filter-sheet" role="dialog" aria-modal="true" aria-label="Filter and Sort">
+        <div class="mobile-filter-body">
+          <div class="filter-sheet-title">
+            <h3>Filter &amp; Sort</h3>
+            <button id="close-filter-sheet" aria-label="Close filter panel">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <h4>Category</h4>
+          <div class="mobile-category-buttons" id="mobile-category-filters"></div>
+          <h4>Price Range</h4>
+          <div class="price-inputs">
+            <input id="mobile-min-price" placeholder="Min ₦" inputmode="numeric" aria-label="Minimum price"/>
+            <span>–</span>
+            <input id="mobile-max-price" placeholder="Max ₦" inputmode="numeric" aria-label="Maximum price"/>
+          </div>
+          <h4>Sort by</h4>
+          <label class="sort-select mobile-filter-body" for="sort-mobile" style="display:grid;gap:4px">
+            <select id="sort-mobile">
+              <option value="featured">Featured</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+            </select>
+          </label>
+          <button class="apply-filter" id="apply-filter-mobile">Apply</button>
+        </div>
+      </aside>
+    </div>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/shop.js"></script>
+</body>
+</html>

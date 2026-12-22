@@ -1,0 +1,123 @@
+<!doctype html>
+<!--
+  cart.html — Oma & Sons Storefront · Cart
+  ==========================================
+  Shows all cart lines from localStorage.
+  "Proceed to Checkout" builds a WhatsApp message and opens wa.me.
+
+  CHANGED from original:
+    - Cart lives in localStorage (no backend cart API calls)
+    - "Proceed to Checkout" → WhatsApp instead of /checkout
+    - If the user just came back from WhatsApp the cart is already
+      cleared and a brief confirmation note is shown.
+  Script: js/cart.js
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="referrer" content="no-referrer"/>
+  <link rel="icon" href="assets/oma-favicon.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <title>Your Cart — Omawhiyte &amp; Sons</title>
+</head>
+<body>
+
+  <div id="site-header"></div>
+  <!-- Compact mobile header with cart icon and no back arrow -->
+  <div id="compact-header"></div>
+
+  <main class="cart-page page-wrap">
+
+    <!-- Title row -->
+    <div class="cart-title-row">
+      <div>
+        <h1>Your Cart</h1>
+        <p>Review your items before proceeding to checkout.</p>
+      </div>
+      <a href="shop.html" class="mobile-cart-continue mobile-only">→ Continue Shopping</a>
+    </div>
+
+    <!-- Notice banner — populated dynamically by cart.js (success, blocked popup, or return) -->
+    <div id="order-sent-notice" style="display:none" role="status" aria-live="polite"></div>
+
+    <!-- Empty cart state -->
+    <section class="empty-cart" id="empty-cart" style="display:none">
+      <h2>Your cart is empty</h2>
+      <p>Browse the current collection to continue shopping.</p>
+      <a href="shop.html" class="primary-button">Continue Shopping</a>
+    </section>
+
+    <!-- Cart with lines + summary -->
+    <div class="cart-layout" id="cart-layout" style="display:none">
+
+      <!-- Cart lines -->
+      <section class="cart-lines" id="cart-lines" aria-label="Cart items">
+        <!-- Injected by js/cart.js -->
+      </section>
+
+      <!-- Order summary sidebar -->
+      <aside class="cart-summary">
+        <h2>Order Summary</h2>
+
+        <div class="summary-row">
+          <span id="items-label">Subtotal (0 items)</span>
+          <strong id="subtotal-value">₦0</strong>
+        </div>
+
+        <label class="summary-delivery" for="delivery-method">
+          Delivery Estimate
+          <select id="delivery-method">
+            <option value="standard">Lagos State (1–2 Days)</option>
+            <option value="express">Express Delivery</option>
+            <option value="pickup">Store Pickup</option>
+          </select>
+        </label>
+
+        <div class="summary-row">
+          <span>Estimated Fee</span>
+          <strong id="delivery-fee">₦2,500</strong>
+        </div>
+
+        <div class="summary-total">
+          <span>Total</span>
+          <strong id="total-value">₦0</strong>
+        </div>
+
+        <!--
+          CHECKOUT BUTTON
+          Opens WhatsApp synchronously within the click gesture with the
+          order pre-filled. The cart is cleared only after the tab is
+          confirmed open (window.open returns non-null). If the browser
+          blocks the popup, the cart is preserved and a fallback link is
+          shown. Backend recording fires in the background after the tab
+          opens (keepalive: true in the fallback path).
+        -->
+        <button class="primary-button" id="checkout-btn" disabled
+                style="width:100%;margin-top:21px">
+          Proceed to Checkout →
+        </button>
+
+        <p class="secure-row">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" width="14" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+          Secure Checkout via WhatsApp
+        </p>
+      </aside>
+
+    </div><!-- /cart-layout -->
+
+    <a href="shop.html" class="desktop-cart-continue desktop-only">← Continue Shopping</a>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/cart.js"></script>
+</body>
+</html>

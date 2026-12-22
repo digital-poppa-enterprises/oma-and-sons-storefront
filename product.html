@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+  product.html — Oma & Sons Storefront · Product Detail
+  =======================================================
+  Reads ?slug= from the URL to fetch the product from the API.
+  Features:
+    - Product image, name, price, description
+    - Variant selector (if the product has multiple variants)
+    - Quantity control + Add to Cart
+    - Save to wishlist (heart button)
+    - Reassurance panel (delivery, warranty)
+    - Mobile accordions (details, shipping, store availability)
+    - Related products strip (same category)
+  Script: js/product.js
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="assets/oma-favicon.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <title>Product — Omawhiyte &amp; Sons</title>
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <!-- Compact mobile header with back button -->
+  <div id="compact-header"></div>
+
+  <main>
+    <!-- Loading / error state shown before the product loads -->
+    <div class="detail-page page-wrap" id="detail-loading">
+      <p class="inline-state" id="detail-state">Loading product…</p>
+    </div>
+
+    <!-- Product detail — hidden until data is ready -->
+    <div class="detail-page page-wrap" id="detail-page" style="display:none">
+
+      <!-- Breadcrumb (desktop) -->
+      <nav class="breadcrumb desktop-only" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>›</span>
+        <a href="shop.html" id="breadcrumb-category-link">Shop</a>
+        <span>›</span>
+        <span id="breadcrumb-name"></span>
+      </nav>
+
+      <div class="detail-layout">
+
+        <!-- =====================================================
+             GALLERY — single product image with heart overlay
+        ===================================================== -->
+        <section class="detail-gallery">
+          <button class="detail-heart" id="heart-btn" aria-label="Save product">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.7"
+                 width="16" height="16" id="heart-icon">
+              <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+            </svg>
+          </button>
+          <div class="detail-main-image">
+            <img id="detail-img" src="" alt="" />
+          </div>
+        </section>
+
+        <!-- =====================================================
+             INFO — name, price, variant, qty, add to cart
+        ===================================================== -->
+        <section class="detail-info">
+          <span class="product-collection" id="detail-collection"></span>
+          <span class="mobile-only best-seller" id="detail-badge"></span>
+          <h1 id="detail-name"></h1>
+          <div class="detail-price">
+            <strong id="detail-price"></strong>
+            <del id="detail-former-price" style="display:none"></del>
+          </div>
+          <p class="detail-description" id="detail-description"></p>
+
+          <!-- Variant selector (hidden when product has only one variant) -->
+          <label class="variant-select" id="variant-label" style="display:none">
+            <span>Choose an option</span>
+            <select id="variant-select" aria-label="Product variant"></select>
+          </label>
+
+          <!-- Stock availability -->
+          <p class="stock-message" id="stock-message"></p>
+
+          <!-- Mobile: Add to Cart button -->
+          <div class="mobile-detail-purchase mobile-only">
+            <button class="primary-button" id="add-cart-mobile" disabled>
+              <!-- Bag icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.7" width="16" height="16"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 01-8 0"/>
+              </svg>
+              Add to Cart
+            </button>
+          </div>
+
+          <!-- Desktop: quantity + Add to Cart -->
+          <div class="detail-purchase desktop-only">
+            <div class="quantity-control" aria-label="Quantity selector">
+              <button id="qty-down" aria-label="Decrease quantity">−</button>
+              <span id="qty-display">1</span>
+              <button id="qty-up" aria-label="Increase quantity">+</button>
+            </div>
+            <button class="primary-button" id="add-cart-desktop" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.7" width="16" height="16"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 01-8 0"/>
+              </svg>
+              Add to Cart
+            </button>
+          </div>
+
+          <!-- Desktop reassurance panel -->
+          <div class="detail-reassurance desktop-only">
+            <p>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8" width="14" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13" rx="1"/>
+                <path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/>
+                <circle cx="18.5" cy="18.5" r="2.5"/>
+              </svg>
+              <span><strong>Free Delivery</strong><br>On orders over ₦100,000 within Lagos.</span>
+            </p>
+            <p>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8" width="14" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+              </svg>
+              <span><strong>2 Year Warranty</strong><br>Official manufacturer guarantee included.</span>
+            </p>
+          </div>
+
+          <!-- Mobile accordions (injected by js/product.js) -->
+          <div class="mobile-detail-disclosures mobile-only" id="mobile-disclosures"></div>
+        </section>
+
+      </div><!-- /detail-layout -->
+
+      <!-- Related products -->
+      <section class="recommendations" id="recommendations" style="display:none">
+        <h2 id="recommendations-title">Complete Your Wardrobe</h2>
+        <div id="recommendations-grid"></div>
+      </section>
+
+    </div><!-- /detail-page -->
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/product.js"></script>
+</body>
+</html>

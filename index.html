@@ -1,0 +1,157 @@
+<!doctype html>
+<!--
+  index.html — Oma & Sons Storefront · Home Page
+  ================================================
+  Sections:
+    1. Hero carousel (auto-play, swipe, keyboard)
+    2. Reassurance strip (3 trust signals)
+    3. Category grid (4 tiles → /shop?category=…)
+    4. Hot Deals (fetched live from the backend API)
+  Script: js/home.js
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+        content="Premium thrift, apparel, and household items delivered nationwide. Shop Omawhiyte & Sons."/>
+  <link rel="icon" href="assets/oma-favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Omawhiyte & Sons — Premium Thrift &amp; Apparel</title>
+</head>
+<body>
+
+  <!-- Shared header injected by renderHeader() in app.js -->
+  <div id="site-header"></div>
+
+  <main>
+
+    <!-- =====================================================
+         HERO CAROUSEL
+         .hero-slide.is-active controls visibility.
+         Arrows appear on hover via JS (.is-visible class).
+         Dots at the bottom jump to a specific slide.
+         Auto-advances every 6.5 s; pauses on hover.
+         Touch/pointer swipe also works (threshold: 40 px).
+    ===================================================== -->
+    <section class="hero" id="hero" aria-label="Featured offers">
+      <!-- Slides are injected by js/home.js from HERO_SLIDES config -->
+      <div id="hero-slides"></div>
+
+      <button class="hero-arrow hero-arrow--prev" id="hero-prev" aria-label="Previous slide">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <button class="hero-arrow hero-arrow--next" id="hero-next" aria-label="Next slide">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+      <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Slide navigation"></div>
+    </section>
+
+    <!-- =====================================================
+         REASSURANCE STRIP
+         Three trust signals below the hero.
+         Last item updated: "Secure Checkout" (Paystack copy
+         kept — reflects the backend's payment capability even
+         though the storefront now uses WhatsApp for checkout).
+    ===================================================== -->
+    <section class="reassurance" aria-label="Why shop with us">
+      <div class="reassurance-inner">
+        <div class="reassurance-item">
+          <!-- Store icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <div>
+            <h3>
+              <span class="desktop-only">Physical Locations</span>
+              <span class="mobile-only">2 Physical Stores in Lagos</span>
+            </h3>
+            <p class="desktop-only">Ago Palace Way &amp; Ijesha</p>
+          </div>
+        </div>
+        <div class="reassurance-item">
+          <!-- Badge-check icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <div>
+            <h3>
+              <span class="desktop-only">Grade-A Quality Assurance</span>
+              <span class="mobile-only">Grade-A Quality Assured</span>
+            </h3>
+            <p class="desktop-only">Hand checked premium thrift</p>
+          </div>
+        </div>
+        <div class="reassurance-item">
+          <!-- Lock icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+          <div>
+            <h3>
+              <span class="desktop-only">Verified Secure Checkout</span>
+              <span class="mobile-only">100% Secure Checkout</span>
+            </h3>
+            <p class="desktop-only">Powered by Paystack/Flutterwave</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         CATEGORY GRID
+         Four tiles linking to /shop?category=…
+         Images are sourced from CATEGORY_ASSETS in app.js.
+         Tile labels are injected by js/home.js.
+    ===================================================== -->
+    <section class="category-section" aria-labelledby="cat-heading">
+      <div class="page-wrap">
+        <h2 id="cat-heading">Shop by Category</h2>
+        <div class="category-grid" id="category-grid">
+          <!-- Injected by js/home.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         HOT DEALS
+         Fetched from GET /api/products/trending-deals/
+         Renders up to 4 product cards.
+         Hidden entirely if the fetch returns nothing.
+    ===================================================== -->
+    <section class="hot-deals" id="hot-deals-section" style="display:none">
+      <div class="page-wrap">
+        <div class="section-heading">
+          <h2>Hot Deals</h2>
+          <a href="shop.html">View All <span class="desktop-only">→</span></a>
+        </div>
+        <div class="hot-deal-grid" id="hot-deal-grid">
+          <!-- Injected by js/home.js after API fetch -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shared footer injected by renderFooter() in app.js -->
+  <div id="site-footer"></div>
+
+  <!-- WhatsApp floating button injected by renderWhatsAppWidget() in app.js -->
+
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>
