@@ -3576,3 +3576,8 @@ h2 {
     min-height: 28px;
   }
 }
+
+/* Pages with a compact header do not also need the main phone header */
+body:has(.mobile-compact-header) #mobile-header {
+  display: none !important;
+}

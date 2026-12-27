@@ -16,6 +16,7 @@ import {
   handleImageError,
   addToCart,
   isWishlisted,
+  syncWishlist,
   toggleLocalWishlist,
   getToken,
   showToast,
@@ -141,6 +142,8 @@ function renderProduct(product) {
 
     sel.addEventListener("change", () => {
       selectedVariant = product.variants.find((v) => String(v.id) === sel.value) || null;
+      quantity = 1;
+      document.getElementById("qty-display").textContent = quantity;
       updatePriceDisplay(product);
       updateCartButtons();
     });
@@ -162,6 +165,28 @@ function renderProduct(product) {
     heartIco.setAttribute("fill", nowSaved ? "currentColor" : "none");
     try { await api.toggleWishlist({ product_id: product.id }); } catch {}
   });
+
+  // Refresh the heart once the account's saved items arrive
+  window.addEventListener("oma-wishlist-update", () => {
+    const on = isWishlisted(product.id);
+    heartBtn.classList.toggle("is-saved", on);
+    heartIco.setAttribute("fill", on ? "currentColor" : "none");
+  });
+
+  // Finish a save that was started before signing in
+  if (getToken() && new URLSearchParams(location.search).get("autosave") === "1") {
+    history.replaceState(null, "", `product.html?slug=${encodeURIComponent(slug)}`);
+    syncWishlist().then(async () => {
+      if (isWishlisted(product.id)) return;
+      try {
+        await api.toggleWishlist({ product_id: product.id });
+        toggleLocalWishlist(product.id);
+        showToast("Saved to your wishlist.", "success");
+      } catch {
+        showToast("Could not save this item.", "error");
+      }
+    });
+  }
 
   // Stock message
   updateCartButtons();
@@ -214,7 +239,7 @@ document.getElementById("qty-down")?.addEventListener("click", () => {
   document.getElementById("qty-display").textContent = quantity;
 });
 document.getElementById("qty-up")?.addEventListener("click", () => {
-  quantity += 1;
+  quantity = Math.min(quantity + 1, selectedVariant?.stock_quantity || Infinity);
   document.getElementById("qty-display").textContent = quantity;
 });
 
@@ -232,6 +257,7 @@ function handleAddToCart() {
     variant     : selectedVariant.variant_name || selectedVariant.size || "",
     image       : resolveProductImage(currentProduct),
     price       : Number(selectedVariant.price || currentProduct.price || 0),
+    maxQty      : selectedVariant.stock_quantity,
   }, quantity);
 }
 
@@ -261,7 +287,7 @@ function buildMobileDisclosures(product) {
               <rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 5v3h-7V8z"/>
               <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
             </svg>
-            <span><strong>Free Delivery</strong><br>On orders over ₦100,000 within Lagos.</span>
+            <span><strong>Free Delivery</strong><br>On orders over ₦100,000 within Lagos. Promo terms apply.</span>
           </p>
         </div>`,
     },

@@ -10,7 +10,12 @@
  *   ?registered=1                — show "account created" notice
  */
 
-import { api, setToken, showToast } from "./app.js";
+import { api, setToken, showToast, WHATSAPP_NUMBER } from "./app.js";
+
+document.getElementById("forgot-btn")?.addEventListener("click", () => {
+  const text = encodeURIComponent("Hello Oma & Sons, I forgot my account password. Please help me reset it.");
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
+});
 
 // ============================================================
 // READ URL PARAMS

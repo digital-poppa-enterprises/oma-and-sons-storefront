@@ -76,7 +76,7 @@ export const CATEGORY_ASSETS = {
 
 /** Transparent 1×1 fallback SVG shown when a product image fails to load */
 export const IMG_FALLBACK =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23f3f2ef'/%3E%3Cg fill='none' stroke='%23c7c5bf' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='38' y='52' width='124' height='96' rx='6'/%3E%3Ccircle cx='74' cy='84' r='10'/%3E%3Cpath d='M38 130l34-30 26 22 30-34 34 40'/%3E%3C/g%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Crect width=%27200%27 height=%27200%27 fill=%27%23f3f2ef%27/%3E%3Cg fill=%27none%27 stroke=%27%23c7c5bf%27 stroke-width=%276%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%2738%27 y=%2752%27 width=%27124%27 height=%2796%27 rx=%276%27/%3E%3Ccircle cx=%2774%27 cy=%2784%27 r=%2710%27/%3E%3Cpath d=%27M38 130l34-30 26 22 30-34 34 40%27/%3E%3C/g%3E%3C/svg%3E";
 
 // ============================================================
 // CURRENCY FORMATTING
@@ -164,7 +164,8 @@ export function addToCart(item, qty = 1) {
   const lines = getCart();
   const idx   = lines.findIndex((l) => l.variantId === item.variantId);
   if (idx >= 0) {
-    lines[idx].quantity += qty;
+    lines[idx].maxQty = item.maxQty;
+    lines[idx].quantity = Math.min(lines[idx].quantity + qty, item.maxQty || Infinity);
   } else {
     lines.push({ ...item, quantity: qty });
   }
@@ -181,7 +182,7 @@ export function changeCartQty(variantId, delta) {
   const lines   = getCart();
   const idx     = lines.findIndex((l) => String(l.variantId) === String(variantId));
   if (idx < 0) return;
-  lines[idx].quantity = Math.max(1, lines[idx].quantity + delta);
+  lines[idx].quantity = Math.max(1, Math.min(lines[idx].quantity + delta, lines[idx].maxQty || Infinity));
   saveCart(lines);
 }
 
@@ -231,6 +232,22 @@ export function toggleLocalWishlist(productId) {
   localStorage.setItem(WISHLIST_KEY, JSON.stringify(next));
   window.dispatchEvent(new CustomEvent("oma-wishlist-update"));
   return next.includes(id); // true = added
+}
+
+/** Copy the signed-in account's saved items into this browser and update hearts */
+export async function syncWishlist() {
+  if (!getToken()) return;
+  try {
+    const data = await api.wishlist();
+    const ids  = (data?.items || []).map((i) => String(i.product));
+    localStorage.setItem(WISHLIST_KEY, JSON.stringify(ids));
+    document.querySelectorAll("[data-heart]").forEach((h) => {
+      const on = ids.includes(h.dataset.heart);
+      h.classList.toggle("is-saved", on);
+      h.querySelector("svg")?.setAttribute("fill", on ? "currentColor" : "none");
+    });
+    window.dispatchEvent(new Event("oma-wishlist-update"));
+  } catch {}
 }
 
 // ============================================================
@@ -391,6 +408,7 @@ export function showToast(message, tone = "success") {
  * @param {string} [activeCategory]  — highlights the matching nav link
  */
 export function renderHeader(activeCategory = "") {
+  syncWishlist();
   const wrap = document.getElementById("site-header");
   if (!wrap) return;
 
@@ -601,10 +619,7 @@ export function renderFooter() {
         </div>
         <div>
           <h3>Quick Links</h3>
-          <a href="#shipping">Shipping Policy</a>
-          <a href="#terms">Terms of Service</a>
-          <a href="#returns">Return Policy</a>
-          <a href="#contact">Contact Us</a>
+          <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener">Contact Us</a>
         </div>
         <div>
           <h3>Payment</h3>
@@ -635,10 +650,7 @@ export function renderFooter() {
             </svg>
           </button>
           <div id="quick-links-panel" style="display:none">
-            <a href="#shipping">Shipping Policy</a>
-            <a href="#terms">Terms of Service</a>
-            <a href="#returns">Return Policy</a>
-            <a href="#contact">Contact Us</a>
+            <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener">Contact Us</a>
           </div>
         </section>
         <section>
@@ -787,6 +799,10 @@ export function bindProductCards(container) {
     if (heart) {
       e.stopPropagation();
       const id    = heart.dataset.heart;
+      if (!getToken()) {
+        location.href = `login.html?reason=save&product=${heart.closest(".product-card")?.dataset.slug || ""}`;
+        return;
+      }
       const added = toggleLocalWishlist(id);
       heart.classList.toggle("is-saved", added);
       heart.querySelector("svg").setAttribute("fill", added ? "currentColor" : "none");
@@ -816,6 +832,7 @@ export function bindProductCards(container) {
           variant     : variant.variant_name || variant.size || "",
           image       : resolveProductImage(product),
           price       : Number(variant.price || product.price || 0),
+          maxQty      : variant.stock_quantity,
         });
       } catch (err) {
         showToast(err.message || "Could not add to cart.", "error");

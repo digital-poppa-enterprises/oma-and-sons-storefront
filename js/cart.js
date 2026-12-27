@@ -49,7 +49,7 @@ function renderCompactHeader() {
       <a href="index.html" class="mobile-compact-logo" aria-label="Home">
         <img src="assets/oma-and-sons-logo_45cb3b46.png" alt="Omawhiyte & Sons" />
       </a>
-      <span class="icon-badge-wrap">
+      <a href="cart.html" class="icon-badge-wrap" aria-label="My cart">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
@@ -57,7 +57,7 @@ function renderCompactHeader() {
           <path d="M16 10a4 4 0 01-8 0"/>
         </svg>
         ${count > 0 ? `<span class="icon-badge">${count > 99 ? "99+" : count}</span>` : ""}
-      </span>
+      </a>
     </header>`;
 }
 
@@ -262,7 +262,7 @@ function updateTotals(lines) {
   itemsLabel.textContent   = `Subtotal (${count} item${count !== 1 ? "s" : ""})`;
   subtotalVal.textContent  = formatNaira(subtotal);
   deliveryFeeEl.textContent = deliveryMethod === "pickup"
-    ? "Calculated next step"
+    ? "Free"
     : formatNaira(fee);
   totalVal.textContent     = formatNaira(total);
 }

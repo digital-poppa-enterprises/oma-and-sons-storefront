@@ -17,6 +17,8 @@ import {
   CATEGORY_LABELS,
   productCardHTML,
   bindProductCards,
+  resolveProductImage,
+  syncWishlist,
   cartCount,
 } from "./app.js";
 
@@ -91,6 +93,10 @@ const gridEl   = document.getElementById("wishlist-grid");
       return;
     }
 
+    await syncWishlist();
+    const catalogue = await api.listProducts().catch(() => []);
+    const images = new Map((Array.isArray(catalogue) ? catalogue : []).map((p) => [p.slug, resolveProductImage(p)]));
+
     // Map raw wishlist entries to the same shape productCardHTML() expects
     const products = raw.map((item) => ({
       id            : item.product ?? item.product_id ?? item.id,
@@ -101,7 +107,7 @@ const gridEl   = document.getElementById("wishlist-grid");
       price         : Number(item.product_price || item.price || 0),
       formerPrice   : item.product_former_price || null,
       badge         : item.product_badge || null,
-      image         : resolveUrl(item.product_image || item.image) || IMG_FALLBACK,
+      image         : images.get(item.product_slug) || resolveUrl(item.product_image || item.image) || IMG_FALLBACK,
       variants      : item.variants || [],
     }));
 
@@ -109,6 +115,14 @@ const gridEl   = document.getElementById("wishlist-grid");
     gridEl.style.display  = "";
     gridEl.innerHTML      = products.map((p) => productCardHTML(p, "shop", true)).join("");
     bindProductCards(gridEl);
+    gridEl.addEventListener("click", (e) => {
+      const heart = e.target.closest("[data-heart]");
+      if (heart) heart.closest(".product-card")?.remove();
+      if (!gridEl.querySelector(".product-card")) {
+        gridEl.style.display  = "none";
+        emptyEl.style.display = "";
+      }
+    });
 
   } catch (err) {
     stateEl.textContent = err.status === 401
