@@ -179,7 +179,7 @@ export function addToCart(item, qty = 1) {
  */
 export function changeCartQty(variantId, delta) {
   const lines   = getCart();
-  const idx     = lines.findIndex((l) => l.variantId === variantId);
+  const idx     = lines.findIndex((l) => String(l.variantId) === String(variantId));
   if (idx < 0) return;
   lines[idx].quantity = Math.max(1, lines[idx].quantity + delta);
   saveCart(lines);
@@ -190,7 +190,7 @@ export function changeCartQty(variantId, delta) {
  * @param {number|string} variantId
  */
 export function removeFromCart(variantId) {
-  saveCart(getCart().filter((l) => l.variantId !== variantId));
+  saveCart(getCart().filter((l) => String(l.variantId) !== String(variantId)));
 }
 
 /** Wipe the cart (called after user is redirected to WhatsApp) */
@@ -268,6 +268,13 @@ export async function apiFetch(path, options = {}) {
   let payload = null;
   if (text) {
     try { payload = JSON.parse(text); } catch { payload = text; }
+  }
+
+  // An expired or revoked token makes the backend reject even public requests.
+  // Drop it and retry once as a guest.
+  if (res.status === 401 && token) {
+    clearToken();
+    return apiFetch(path, options);
   }
 
   if (!res.ok) {

@@ -58,6 +58,10 @@ function renderCompactHeader() {
 
 renderHeader();
 renderCompactHeader();
+// The compact header's menu button opens the same menu as the main header
+document.getElementById("compact-menu-btn")?.addEventListener("click", () => {
+  document.getElementById("mobile-menu-btn")?.click();
+});
 renderFooter();
 renderWhatsAppWidget();
 
@@ -273,7 +277,7 @@ loadMoreBtn?.addEventListener("click", () => {
 
 // Mobile filter sheet — open
 mobileFilterBtn?.addEventListener("click", () => {
-  filterSheetLayer.style.display = "";
+  filterSheetLayer.style.display = "block";
 });
 
 // Mobile filter sheet — close (backdrop or X button)
